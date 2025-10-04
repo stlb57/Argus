@@ -12,18 +12,18 @@ pipeline {
     }
 
     stages {
+        stage('Initialize Terraform') {
+            steps {
+                echo "Running terraform init..."
+                sh 'terraform init'
+            }
+        }
+
         stage('Validate Code') {
             steps {
                 echo "Validating Terraform code..."
                 sh 'terraform fmt -check'
                 sh 'terraform validate'
-            }
-        }
-
-        stage('Initialize Terraform') {
-            steps {
-                echo "Running terraform init..."
-                sh 'terraform init'
             }
         }
 
@@ -37,7 +37,9 @@ pipeline {
 
     post {
         always {
-            echo "Pipeline finished. Consider running 'terraform destroy' manually if this was a test."
+            script {
+                echo "Pipeline finished. To clean up resources, run 'terraform destroy' manually from the workspace."
+            }
         }
     }
 }
